@@ -1,5 +1,7 @@
 # Sharp noise thresholds for Boolean formulas of even fan-in
 
+[Verification runs](https://github.com/Arnav123-s/even-fan-in-noise-threshold/actions/workflows/verify.yml) · [Version 1.0.0](https://github.com/Arnav123-s/even-fan-in-noise-threshold/releases/tag/v1.0.0) · [Cite the proof](CITATION.cff)
+
 [**Read the theorem**](AllEven.lean#L4324-L4338) · [Model](AllEven.lean#L303-L315) · [Independence](AllEven.lean#L383-L406) · [Build](#check-the-proof)
 
 For every even fan-in $n=2m\ge 4$, there is a sharp threshold $\beta_n$ for independent gate errors. With a common flip probability $0\le e\le 1/2$, **reliable computation is possible exactly when $e<\beta_n$**. Equality already rules it out.
@@ -27,6 +29,20 @@ Ties shift an even vote away from the fair input distribution. At the critical n
 - Every gate occurrence has an independent output flip. Two copies of a subtree read the same assignment and have separate faults.
 - The root bit is the answer. Circuits that reuse a noisy intermediate output are outside the theorem.
 
+## Proof structure
+
+~~~mermaid
+flowchart TD
+    A["Displaced fixed point of the inverted vote"] --> B["Restore a signal below threshold"]
+    A --> C["Choose a weighted probability scale"]
+    C --> D["Pair averaging bounds arbitrary tables"]
+    D --> E["Finite loss bounds relevant inputs"]
+    B --> F["Exact threshold for every even fan-in ≥ 4"]
+    E --> F
+~~~
+
+The two branches prove the two implications. The lower bound constructs a formula. The upper bound also excludes reliability at equality.
+
 ## Reading the proof
 
 Everything is in one Lean module. Start at [§49, the conclusion](AllEven.lean#L4324), then follow whichever implication you want to check.
@@ -45,7 +61,7 @@ Everything is in one Lean module. Start at [§49, the conclusion](AllEven.lean#L
 Install [Elan](https://lean-lang.org/install/) and Git. From a terminal, run
 
 ~~~sh
-git clone https://github.com/Arnav123-s/even-fan-in-noise-threshold.git
+git clone --branch v1.0.0 --depth 1 https://github.com/Arnav123-s/even-fan-in-noise-threshold.git
 cd even-fan-in-noise-threshold
 lake update
 lake exe cache get
@@ -54,13 +70,18 @@ lake build AllEven
 
 The [toolchain](lean-toolchain) pins Lean 4.19.0. The [Lake configuration](lakefile.toml) pins Mathlib by commit. The first build needs network access for dependencies. Elaboration of the proof can take several minutes.
 
-To see the [54 axiom reports](AllEven.lean#L4342) directly, run
+## Independent verification on Linux
+
+In a fresh clone after the Mathlib setup above, use Bash and Python 3.11 or later. The following commands check the release inventory, elaborate the source directly and audit the [54 reports](AllEven.lean#L4342). A source hash or a saved transcript alone cannot verify the mathematics.
 
 ~~~sh
-lake env lean -j 1 -s 65536 AllEven.lean
+set -euo pipefail
+sha256sum --check --strict SHA256SUMS
+lake env lean -j 1 -s 65536 AllEven.lean | tee ../all-even.log
+python3 -B check_axioms.py ../all-even.log
 ~~~
 
-The main declaration is `Noisy.All.all_even_threshold`. The expected axiom set is limited to `propext`, `Classical.choice` and `Quot.sound`.
+Success prints **PASS. All 54 declarations use only the permitted axioms.** The main declaration is `Noisy.All.all_even_threshold`. The expected axiom set is limited to `propext`, `Classical.choice` and `Quot.sound`.
 
 ## Scope and provenance
 

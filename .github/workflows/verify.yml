@@ -1,0 +1,51 @@
+name: Verify proof
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  proof:
+    name: Lean 4.19.0 and axiom audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      LEAN_NUM_THREADS: '1'
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Check the source manifest
+        run: sha256sum --check --strict SHA256SUMS
+      - name: Install the pinned Lean toolchain
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(cat lean-toolchain)" = leanprover/lean4:v4.19.0
+          cd "$RUNNER_TEMP"
+          curl --fail --silent --show-error --location --retry 3 -o elan.tar.gz \
+            https://github.com/leanprover/elan/releases/download/v4.5.0/elan-x86_64-unknown-linux-gnu.tar.gz
+          echo '797beeb1244d07a6887942f85b32b5c03339c5a69adbb24ffa6ca747eb6bd5e4  elan.tar.gz' | sha256sum -c -
+          tar xzf elan.tar.gz
+          ./elan-init -y --no-modify-path --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.19.0
+      - name: Prepare Mathlib
+        shell: bash
+        run: |
+          set -euo pipefail
+          lean --version | grep -F 'version 4.19.0'
+          lake update
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = c44e0c8ee63ca166450922a373c7409c5d26b00b
+          lake exe cache get
+      - name: Elaborate the source and check all 54 reports
+        shell: bash
+        run: |
+          set -euo pipefail
+          lake env lean -j 1 -s 65536 AllEven.lean | tee "$RUNNER_TEMP/lean.log"
+          python3 -B check_axioms.py "$RUNNER_TEMP/lean.log"

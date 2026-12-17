@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "Please cite this version of the formal proof if you use it."
+type: software
+title: "Sharp noise thresholds for Boolean formulas of even fan-in"
+authors:
+  - family-names: Sinha
+    given-names: Arnav
+version: "1.0.0"
+repository-code: "https://github.com/Arnav123-s/even-fan-in-noise-threshold"
+url: "https://github.com/Arnav123-s/even-fan-in-noise-threshold/releases/tag/v1.0.0"
+license: Apache-2.0
+keywords:
+  - Lean 4
+  - Boolean formulas
+  - reliable computation
+  - noise thresholds
