@@ -1,0 +1,18 @@
+Sharp noise thresholds for Boolean formulas of even fan-in
+Arnav Sinha
+Distributed under the Apache License, Version 2.0.
+
+AllEven.lean includes modified material from the Apache-2.0 project
+Four-input noise threshold
+https://github.com/Arnav123-s/four-input-noise-threshold
+revision 5d7636b382504ce8c64dd14accae4c1faeb934af
+FourInput.lean SHA-256
+94b3f16615c35ae9fbbab357adc65eada1f2199643fda0e11e06f2e1f1c3d8ee
+
+Probability, calculus and formula arguments were adapted from the
+four-input proof and a separate six-input development. The general
+proof introduces gate bounds and operating points for all even
+arities of at least four. It imports neither earlier development.
+
+OpenAI Codex assisted in the mathematical derivations, Lean development
+and documentation. Lean and Mathlib are external dependencies.
